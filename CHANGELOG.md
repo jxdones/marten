@@ -4,6 +4,8 @@ All notable changes to Marten will be documented in this file.
 
 ## [Unreleased]
 
+## [0.1.24] - 2026-12-22
+
 ### Added
 
 - Read `config.toml` from `$XDG_CONFIG_HOME` when set, falling back to `~/.config/marten/config.toml`.
