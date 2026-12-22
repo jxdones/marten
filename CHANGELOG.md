@@ -7,10 +7,12 @@ All notable changes to Marten will be documented in this file.
 ### Added
 
 - Read `config.toml` from `$XDG_CONFIG_HOME` when set, falling back to `~/.config/marten/config.toml`.
+- Support repositories that use Git's SHA-256 object format.
 
 ### Changed
 
 - Avoid spawning unused background diff worker threads when reviewing few or no changed files.
+- Raise the minimum supported Rust version to 1.88.
 
 ### Fixed
 

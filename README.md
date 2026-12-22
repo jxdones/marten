@@ -9,7 +9,7 @@
   </p>
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Rust](https://img.shields.io/badge/rust-1.85%2B-orange.svg)
+![Rust](https://img.shields.io/badge/rust-1.88%2B-orange.svg)
 [![Built With Ratatui](https://ratatui.rs/built-with-ratatui/badge.svg)](https://ratatui.rs/)
 [![Release](https://img.shields.io/github/v/release/jxdones/marten?display_name=release&logo=github)](https://github.com/jxdones/marten/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/jxdones/marten/ci.yml)](https://github.com/jxdones/marten/actions/workflows/ci.yml?branch=main)
@@ -58,7 +58,7 @@ curl -fsSL https://raw.githubusercontent.com/jxdones/marten/main/install.sh | BI
 
 ### Using Cargo
 
-Already have Rust 1.85 or newer? Install Marten directly from crates.io:
+Already have Rust 1.88 or newer? Install Marten directly from crates.io:
 
 ```bash
 cargo install marten-diff --locked
@@ -68,7 +68,7 @@ The package is named `marten-diff`; once installed, launch it with `marten`. If 
 
 ### From source
 
-To build from source, install Rust 1.85 or newer and run:
+To build from source, install Rust 1.88 or newer and run:
 
 ```bash
 git clone https://github.com/jxdones/marten.git

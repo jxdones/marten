@@ -5,7 +5,7 @@ authors = ["Jones Dias"]
 description = "A terminal diff viewer for reviewing your work before it becomes a commit or pull request."
 keywords = ["tui", "terminal", "git", "diff", "review"]
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/jxdones/marten"
 homepage = "https://github.com/jxdones/marten"
@@ -27,7 +27,7 @@ path = "src/main.rs"
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 crossterm = "0.29.0"
-git2 = "0.21.0"
+git2 = "0.22.0"
 ratatui = "0.30.0"
 serde = { version = "1.0.229", features = ["derive"] }
 shell-words = "1.1.1"

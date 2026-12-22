@@ -788,9 +788,9 @@ fn file_diff_between_commits(
     let new_tree = repo.find_commit(new_oid)?.tree()?;
 
     let mut opts = diff_options(ignore_whitespace);
-    opts.include_typechange(true).pathspec(path);
+    opts.include_typechange(true).pathspec(path)?;
     if let Some(previous_path) = previous_path {
-        opts.pathspec(previous_path);
+        opts.pathspec(previous_path)?;
     }
     let mut diff = repo.diff_tree_to_tree(old_tree.as_ref(), Some(&new_tree), Some(&mut opts))?;
     find_renames(&mut diff)?;
@@ -874,7 +874,7 @@ fn staged_file_diff(
     ignore_whitespace: bool,
 ) -> AppResult<Option<Vec<DiffHunk>>> {
     let mut opts = diff_options(ignore_whitespace);
-    opts.pathspec(path);
+    opts.pathspec(path)?;
 
     let diff = match repo.head() {
         Ok(head) => {
@@ -898,7 +898,7 @@ fn unstaged_file_diff(
     ignore_whitespace: bool,
 ) -> AppResult<Option<Vec<DiffHunk>>> {
     let mut opts = diff_options(ignore_whitespace);
-    opts.pathspec(path);
+    opts.pathspec(path)?;
 
     let diff = repo.diff_index_to_workdir(None, Some(&mut opts))?;
     let hunks = diff_hunks(diff)?;
@@ -1124,7 +1124,7 @@ mod tests {
         let parent = TempDir::new().unwrap();
         let repo_path = parent.path().join(dir_name);
         let mut opts = git2::RepositoryInitOptions::new();
-        opts.initial_head("main");
+        opts.initial_head("main").unwrap();
         let repo = Repository::init_opts(&repo_path, &opts).unwrap();
         (parent, repo)
     }
@@ -1378,6 +1378,41 @@ mod tests {
         assert_eq!(sections[1].kind, DiffSectionKind::Unstaged);
         assert!(!sections[0].hunks.is_empty());
         assert!(!sections[1].hunks.is_empty());
+    }
+
+    #[test]
+    fn sha256_repositories_can_be_reviewed() {
+        let parent = TempDir::new().unwrap();
+        let mut opts = git2::RepositoryInitOptions::new();
+        opts.initial_head("main")
+            .unwrap()
+            .object_format(git2::ObjectFormat::Sha256);
+        Repository::init_opts(parent.path(), &opts).unwrap();
+
+        let repo = Repository::discover(parent.path()).unwrap();
+        assert_eq!(repo.object_format(), git2::ObjectFormat::Sha256);
+        let oid = write_and_commit(&repo, "partial.txt", "base\n", "init");
+        assert_eq!(oid.to_string().len(), 64);
+        stage_partial_file(
+            &repo,
+            "partial.txt",
+            "base\nstaged\n",
+            "base\nstaged\nworking\n",
+        );
+
+        assert!(matches!(status(&repo).unwrap().head, Head::Branch(name) if name == "main"));
+        assert_eq!(files(&repo, false).unwrap().len(), 1);
+        let sections = file_diff(&repo, "partial.txt", FileStatus::Partial, false)
+            .unwrap()
+            .expect("not binary");
+        assert_eq!(added_lines(&sections), vec!["staged\n", "working\n"]);
+
+        let revision = resolve_revision(&repo, &oid.to_string()).unwrap();
+        assert_eq!(revision.oid, oid);
+        let sections = file_diff_between_commits(&repo, None, oid, "partial.txt", None, false)
+            .unwrap()
+            .expect("not binary");
+        assert_eq!(added_lines(&sections), vec!["base\n"]);
     }
 
     fn added_lines(sections: &[DiffSection]) -> Vec<&str> {
